@@ -47,18 +47,31 @@ class ItemAction(Widget, ABC):
 
 
 class ToggleAction(ItemAction):
-  def __init__(self, initial_state: bool = False, width: int = TOGGLE_WIDTH, enabled: bool | Callable[[], bool] = True):
+  def __init__(self, initial_state: bool = False, width: int = TOGGLE_WIDTH,
+               enabled: bool | Callable[[], bool] = True, callback: Callable[[bool], None] | None = None):
     super().__init__(width, enabled)
     self.toggle = Toggle(initial_state=initial_state)
     self.state = initial_state
+    self._callback = callback
 
   def set_touch_valid_callback(self, touch_callback: Callable[[], bool]) -> None:
     super().set_touch_valid_callback(touch_callback)
     self.toggle.set_touch_valid_callback(touch_callback)
 
   def _render(self, rect: rl.Rectangle) -> bool:
+    prev_state = self.state
     self.toggle.set_enabled(self.enabled)
     self.toggle.render(rl.Rectangle(rect.x, rect.y + (rect.height - TOGGLE_HEIGHT) / 2, self._rect.width, TOGGLE_HEIGHT))
+
+    self.state = self.toggle.get_state()
+    if self.state != prev_state:
+      if self._callback:
+        try:
+          self._callback(self.state)
+        except TypeError:
+          self._callback()
+      return True
+
     return False
 
   def set_state(self, state: bool):
@@ -67,7 +80,6 @@ class ToggleAction(ItemAction):
 
   def get_state(self) -> bool:
     return self.state
-
 
 class ButtonAction(ItemAction):
   def __init__(self, text: str | Callable[[], str], width: int = BUTTON_WIDTH, enabled: bool | Callable[[], bool] = True):
@@ -288,7 +300,7 @@ class ListItem(Widget):
       right_rect.y = self._rect.y
       if self.action_item.render(right_rect) and self.action_item.enabled:
         # Right item was clicked/activated
-        if self.callback:
+        if self.callback and not isinstance(self.action_item, ToggleAction):
           self.callback()
 
   def get_description(self):
@@ -340,8 +352,8 @@ def simple_item(title: str, callback: Callable | None = None) -> ListItem:
 
 def toggle_item(title: str, description: str | Callable[[], str] | None = None, initial_state: bool = False,
                 callback: Callable | None = None, icon: str = "", enabled: bool | Callable[[], bool] = True) -> ListItem:
-  action = ToggleAction(initial_state=initial_state, enabled=enabled)
-  return ListItem(title=title, description=description, action_item=action, icon=icon, callback=callback)
+  action = ToggleAction(initial_state=initial_state, enabled=enabled, callback=callback)
+  return ListItem(title=title, description=description, action_item=action, icon=icon)
 
 
 def button_item(title: str, button_text: str | Callable[[], str], description: str | Callable[[], str] | None = None,

@@ -10,6 +10,10 @@ DESCRIPTIONS = {
     "Your attention is required at all times to use this feature."
   ),
   "DisengageOnAccelerator": "When enabled, pressing the accelerator pedal will disengage openpilot.",
+  "EmergencyDriftEnabled": (
+    "Allow Emergency Mode+ to pull the vehicle toward the right shoulder with hazards when triggered. "
+    "Enable only after thorough testing in controlled conditions."
+  ),
   "LongitudinalPersonality": (
     "Standard is recommended. In aggressive mode, openpilot will follow lead cars closer and be more aggressive with the gas and brake. " +
     "In relaxed mode openpilot will stay further away from lead cars. On supported cars, you can cycle through these personalities with " +
@@ -35,17 +39,20 @@ class TogglesLayout(Widget):
         "Enable openpilot",
         DESCRIPTIONS["OpenpilotEnabledToggle"],
         self._params.get_bool("OpenpilotEnabledToggle"),
+        callback=self._set_bool_param("OpenpilotEnabledToggle"),
         icon="chffr_wheel.png",
       ),
       toggle_item(
         "Experimental Mode",
         initial_state=self._params.get_bool("ExperimentalMode"),
+        callback=self._set_bool_param("ExperimentalMode"),
         icon="experimental_white.png",
       ),
       toggle_item(
         "Disengage on Accelerator Pedal",
         DESCRIPTIONS["DisengageOnAccelerator"],
         self._params.get_bool("DisengageOnAccelerator"),
+        callback=self._set_bool_param("DisengageOnAccelerator"),
         icon="disengage_on_accelerator.png",
       ),
       multiple_button_item(
@@ -61,28 +68,40 @@ class TogglesLayout(Widget):
         "Enable Lane Departure Warnings",
         DESCRIPTIONS["IsLdwEnabled"],
         self._params.get_bool("IsLdwEnabled"),
+        callback=self._set_bool_param("IsLdwEnabled"),
         icon="warning.png",
       ),
       toggle_item(
         "Always-On Driver Monitoring",
         DESCRIPTIONS["AlwaysOnDM"],
         self._params.get_bool("AlwaysOnDM"),
+        callback=self._set_bool_param("AlwaysOnDM"),
         icon="monitoring.png",
+      ),
+      toggle_item(
+        "Emergency Drift Mode",
+        DESCRIPTIONS["EmergencyDriftEnabled"],
+        self._params.get_bool("EmergencyDriftEnabled"),
+        callback=self._set_bool_param("EmergencyDriftEnabled"),
+        icon="warning.png",
       ),
       toggle_item(
         "Record and Upload Driver Camera",
         DESCRIPTIONS["RecordFront"],
         self._params.get_bool("RecordFront"),
+        callback=self._set_bool_param("RecordFront"),
         icon="monitoring.png",
       ),
       toggle_item(
         "Record Microphone Audio",
         DESCRIPTIONS["RecordAudio"],
         self._params.get_bool("RecordAudio"),
+        callback=self._set_bool_param("RecordAudio"),
         icon="microphone.png",
       ),
       toggle_item(
-        "Use Metric System", DESCRIPTIONS["IsMetric"], self._params.get_bool("IsMetric"), icon="metric.png"
+        "Use Metric System", DESCRIPTIONS["IsMetric"], self._params.get_bool("IsMetric"),
+        callback=self._set_bool_param("IsMetric"), icon="metric.png"
       ),
     ]
 
@@ -90,6 +109,9 @@ class TogglesLayout(Widget):
 
   def _render(self, rect):
     self._scroller.render(rect)
+
+  def _set_bool_param(self, param: str):
+    return lambda enabled: self._params.put_bool(param, enabled)
 
   def _set_longitudinal_personality(self, button_index: int):
     self._params.put("LongitudinalPersonality", button_index)
