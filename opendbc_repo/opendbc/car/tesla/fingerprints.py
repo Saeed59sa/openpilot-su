@@ -36,6 +36,7 @@ FW_VERSIONS = {
       b'TeMYG4_Legacy3Y_0.0.0 (5),Y4P003.03.2',
       b'TeMYG4_SingleECU_0.0.0 (28),Y4S002.23.0',
       b'TeMYG4_SingleECU_0.0.0 (33),Y4S002.26',
+      b'\x01\x0113\x04\x00\x01\x00\x00\x01\x01\x00\x00\x00\x00\x00\x00\xff\xff',
     ],
   },
   CAR.TESLA_MODEL_X: {
